@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMSound — Live Audio & Output Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M3 12h3l3-8 4 16 3-11 2 3h3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-name">AMSound</span>
+    </div>
+
+    <div class="topbar-center">
+      <span class="eyebrow">ACTIVE AUDIO TELEMETRY</span>
+      <h1 class="topbar-title">AMSound Monitor</h1>
+    </div>
+
+    <div class="topbar-right">
+      <div class="clock-pill">
+        <span class="live-dot" id="liveDot"></span>
+        <span id="liveClock">00:00:00</span>
+        <span class="clock-tz">LOCAL</span>
+      </div>
+      <button class="icon-btn" id="scanBtn" title="Scan Audio Devices">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="page-header fade-up" style="--delay: 0.05s">
+      <div>
+        <span class="eyebrow">AMSOUND · DEVICE &amp; PLAYBACK STREAM</span>
+        <h2 class="page-title">AMSound live overview</h2>
+        <p class="page-subtitle">Real-time output routing, connected earbuds/speakers, and active playback telemetry.</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-primary" id="connectAudioBtn">
+          Detect Output &amp; Mic
+        </button>
+        <label class="btn-secondary" for="audioFileInput">
+          Load Audio File
+          <input type="file" id="audioFileInput" accept="audio/*" hidden />
+        </label>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="card stat-card fade-up" style="--delay: 0.1s">
+        <span class="eyebrow">CONNECTED OUTPUT</span>
+        <div class="stat-value truncate" id="outputDeviceName">Default System Output</div>
+        <div class="stat-sub" id="outputDeviceType">Click "Detect Output" to read hardware</div>
+      </div>
+
+      <div class="card stat-card fade-up" style="--delay: 0.15s">
+        <span class="eyebrow">CONNECTION TYPE</span>
+        <div class="stat-value" id="connectionBadge">Standby</div>
+        <div class="stat-sub" id="deviceCountSub">0 audio endpoints enumerated</div>
+      </div>
+
+      <div class="card stat-card fade-up" style="--delay: 0.2s">
+        <span class="eyebrow">PLAYBACK STATE</span>
+        <div class="stat-value" id="playbackState">Idle</div>
+        <div class="stat-sub" id="sampleRateSub">48.0 kHz · Stereo PCM</div>
+      </div>
+
+      <div class="card stat-card fade-up" style="--delay: 0.25s">
+        <span class="eyebrow">PEAK SIGNAL LEVEL</span>
+        <div class="stat-value" id="peakDb">-∞ dB</div>
+        <div class="stat-sub" id="signalStatus">Awaiting audio stream</div>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
+      <div class="card now-playing-card fade-up" style="--delay: 0.3s">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">NOW PLAYING</span>
+            <h3 class="card-title">Active Media Session</h3>
+          </div>
+          <span class="pill-tag" id="sourceTag">ListenBrainz Sync</span>
+        </div>
+
+        <div class="track-hero">
+          <div class="album-art" id="albumArt">
+            <div class="vinyl-disc" id="vinylDisc">
+              <div class="vinyl-core"></div>
+            </div>
+          </div>
+
+          <div class="track-meta">
+            <div class="track-title" id="trackTitle">Checking ListenBrainz...</div>
+            <div class="track-artist" id="trackArtist">Play a song on Spotify or ReVanced YT Music</div>
+
+            <div class="progress-wrap">
+              <span class="mono-time" id="currentTime">0:00</span>
+              <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+              <span class="mono-time" id="totalTime">0:00</span>
+            </div>
+
+            <div class="controls-row">
+              <button class="ctrl-btn" id="prevBtn" title="Restart">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button class="play-btn" id="playPauseBtn" title="Play / Pause">
+                <svg id="playIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="pauseIcon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button class="ctrl-btn" id="demoTrackBtn" title="Load Ambient Synth Demo">
+                Demo Synth
+              </button>
+
+              <div class="volume-box">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                </svg>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.85" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="visualizer-container">
+          <canvas id="visualizerCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="card devices-card fade-up" style="--delay: 0.35s">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">HARDWARE ROUTING</span>
+            <h3 class="card-title">Connected Speakers &amp; Earbuds</h3>
+          </div>
+          <button class="btn-ghost" id="refreshDevicesBtn">↻ Refresh</button>
+        </div>
+
+        <div class="device-list" id="deviceList">
+          <div class="empty-state">
+            <p>Click <strong>Detect Output &amp; Mic</strong> above to inspect connected Bluetooth earbuds, headphones, and system speakers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <audio id="audioPlayer" crossorigin="anonymous"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
